@@ -8,7 +8,7 @@ tournament, results synced in automatically from
 Built with **Vite + React 19 + TypeScript**, **Tailwind CSS v4**, **shadcn/ui**,
 **Supabase** (Google auth + Postgres + RLS), hosted on **Cloudflare Workers**.
 
-![Screenshot of the 2026 World Soccer Tournament Prediction League app](docs/screenshot.png)
+![The home page after the final, with Spain as world champions, the league's podium and Hall of fame, and the last day's matches](docs/screenshot.png)
 
 ## How it works
 
@@ -207,3 +207,11 @@ tournament to keep results current.
 
 This is an unofficial, non-commercial project and is not affiliated with or
 endorsed by FIFA, football-data.org, or ESPN.
+
+## Original design
+
+The app ran through the tournament in its first design, with outlined cards,
+offset shadows, and Space Grotesk type. It was redesigned on October 23, 2026,
+in the flat, turf-green style shown at the top of this page.
+
+![The original design, showing the match list on June 18, 2026](docs/screenshot-original.png)
