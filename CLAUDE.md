@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+**Visibility:** the GitHub repo `alisalemx/wc26pickems` is public, so anyone can read its files, commit messages, and history.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project
