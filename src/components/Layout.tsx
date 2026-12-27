@@ -164,7 +164,7 @@ export function Layout() {
             ) : (
               <Button size="sm" disabled={signingIn} onClick={handleSignIn}>
                 <GoogleIcon />
-                {over ? "Sign in" : "Sign in to play"}
+                Sign in
               </Button>
             )}
           </div>

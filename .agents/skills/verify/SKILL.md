@@ -34,6 +34,7 @@ Update what's below in the same change that makes it wrong. When the date is ove
    - A player's page: the rank and totals match their leaderboard row, and the All, Outcome, Exact, and Miss filters change the list.
    - `/tournament`: Groups and Bracket both open, and the bracket ends with Spain 1–0 Argentina.
    - `/me` and `/admin`: both send a logged-out visitor to sign in.
+   - `/?error=server_error&error_description=Sign-ups+are+closed`: a "Sign-ups are closed" message appears and the address goes back to `/`. This stands in for a stranger trying Google sign-in.
 4. **After a deploy:** open the same pages on https://wc26.alisalem.ca. A made-up address there also answers 200, because every unknown path gets the app, so a 200 alone proves nothing.
 
 For a change to the look, check a phone width and dark mode too.

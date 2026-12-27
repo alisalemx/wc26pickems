@@ -31,7 +31,7 @@ export function AuthShell({
           />
           <p
             aria-hidden
-            className="-mr-2 -mb-[0.1em] text-right text-[58cqw] leading-[0.74] font-bold tracking-display select-none"
+            className="mt-3 -mr-2 -mb-[0.1em] text-right text-[58cqw] leading-[0.74] font-bold tracking-display select-none"
           >
             26
           </p>

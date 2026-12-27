@@ -6,6 +6,8 @@ import {
   type ReactNode,
 } from "react"
 import type { Session } from "@supabase/supabase-js"
+import { toast } from "sonner"
+import { authErrorKind } from "@/lib/authError"
 import { supabase } from "@/lib/supabase"
 import type { Profile } from "@/lib/types"
 
@@ -47,6 +49,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfileError(true)
     }
   }
+
+  // Explain a refused sign-in, then clear it from the URL so a reload (or
+  // StrictMode's second run) doesn't show it again.
+  useEffect(() => {
+    const { search, hash, pathname } = window.location
+    const kind = authErrorKind(search, hash)
+    if (!kind) return
+    window.history.replaceState(window.history.state, "", pathname)
+    if (kind === "closed") {
+      toast.error("Sign-ups are closed", {
+        description:
+          "The tournament is over, but you can still look around. If you played, sign in with the Google account you used then.",
+        duration: 12_000,
+      })
+    } else {
+      toast.error("We couldn’t sign you in. Try again.")
+    }
+  }, [])
 
   useEffect(() => {
     supabase.auth

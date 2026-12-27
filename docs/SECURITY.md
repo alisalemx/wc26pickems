@@ -19,6 +19,7 @@ The Supabase URL and anon key are public by design. The database's access rules 
 
 - **Access rules in the database** decide who reads and writes what, so changing the app in a browser gets nobody further. See "Anti-cheat via Row Level Security" in [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Visitors read only.** They have no write access, and from `profiles` they can read just the id and handle.
+- **No new accounts.** The database refuses them. See "Auth & identity" in [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Security headers** in `public/_headers` limit what the pages can load and connect to.
 - **No server key on Cloudflare.** The hourly keep-alive uses the public anon key.
 

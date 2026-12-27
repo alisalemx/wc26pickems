@@ -33,7 +33,7 @@ export function Login() {
   return (
     <AuthShell
       title="WC26 Pick’ems"
-      subtitle="Predict every match. Top the table."
+      subtitle="The tournament is over"
     >
       {!hasSupabaseConfig && (
         <Alert variant="destructive">
@@ -47,9 +47,9 @@ export function Login() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Join the league</CardTitle>
+          <CardTitle>See your picks</CardTitle>
           <CardDescription>
-            Sign in with Google to start predicting.
+            Sign in with the Google account you played with. Sign-ups are closed.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -61,7 +61,7 @@ export function Login() {
             onClick={handleGoogle}
           >
             <GoogleIcon />
-            Sign in to play
+            Sign in with Google
           </Button>
         </CardContent>
       </Card>
