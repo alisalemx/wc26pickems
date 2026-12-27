@@ -30,6 +30,7 @@ Update what's below in the same change that makes it wrong. When the date is ove
 2. **Access rules:** `.agents/skills/verify/check-access.sh` tries what a logged-out visitor can and can't read. Every line should start with `ok`. Run it after any change to the database or to `src/hooks/queries.ts`.
 3. **Pages:** start the app with `npm run dev`, or the `dev` entry in `.claude/launch.json`, and open these logged out, with the browser's error console empty:
    - `/`: Spain fills the champions banner, the podium shows three players with points, the Hall of fame has three awards, and match cards follow.
+   - `/`, scrolled so By day and All matches are near the top: switching between them, the stage filters, and the days keeps the page where it is, on the first switch after a load too.
    - `/leaderboard`: the title is "Final standings", and clicking a row opens that player's page.
    - A player's page: the rank and totals match their leaderboard row, and the All, Outcome, Exact, and Miss filters change the list.
    - `/tournament`: Groups and Bracket both open, and the bracket ends with Spain 1–0 Argentina.

@@ -192,14 +192,29 @@ export function Matches() {
   // DOM so it tracks --sticky-top. Only do this when the strip is already
   // pinned (the user has scrolled past the segmented controls); if they're
   // still at the top with the controls visible, leave the scroll alone.
-  const dayViewRef = useRef<HTMLDivElement>(null)
-  // Keeping the strip pinned after a switch needs the page to run at least a
-  // viewport below it, or a short day shrinks the document and the browser
-  // clamps the scroll back up. So a pinned switch reserves that height, minus
-  // what already sits below the day view (main's padding and the footer), so
-  // the footer lands on the viewport's bottom edge. It's held only after a
-  // pinned switch: otherwise a short day ends at its last card.
-  const [reservedOffset, setReservedOffset] = useState<number | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  // A switch to a shorter list shrinks the document, and the browser then
+  // clamps the scroll and drags the page down under the pointer. So a switch
+  // made while scrolled first reserves enough height on the list to keep the
+  // page where it is: a viewport, minus what sits above the list on screen and
+  // below it on the page (main's padding and the footer). A list that's already
+  // tall enough isn't affected, and with the page at the top nothing is held.
+  // Set on the DOM node rather than through state: React removes the old list
+  // before it adds the new one, and a layout in between would clamp the scroll
+  // before a height from state had landed.
+  function holdScroll(listTop?: number) {
+    const el = listRef.current
+    if (!el) return
+    if (window.scrollY <= 0) {
+      el.style.minHeight = ""
+      return
+    }
+    const rect = el.getBoundingClientRect()
+    const below =
+      document.documentElement.scrollHeight - (window.scrollY + rect.bottom)
+    // dvh, so the height tracks mobile Safari's toolbar as it collapses.
+    el.style.minHeight = `calc(100dvh - ${(listTop ?? rect.top) + below}px)`
+  }
   // How the list's cards arrive (src/lib/entrance.ts). Only the page's first
   // load cascades: switching days, views, or stage filters is repeated, so
   // later cards fade in, or appear at once when the arrow keys switched tabs.
@@ -207,18 +222,16 @@ export function Matches() {
   function goToDay(key: string) {
     setSelectedDay(key)
     setListEntrance("fade")
-    const el = dayViewRef.current
-    const strip = el?.firstElementChild
+    const el = listRef.current
+    const strip = el?.querySelector("[data-day-strip]")
     if (!el || !strip) return
     const pinnedAt = parseFloat(getComputedStyle(strip).top) || 0
     const rect = el.getBoundingClientRect()
     if (rect.top > pinnedAt) {
-      setReservedOffset(null)
+      holdScroll()
       return
     }
-    const below =
-      document.documentElement.scrollHeight - (window.scrollY + rect.bottom)
-    setReservedOffset(pinnedAt + below)
+    holdScroll(pinnedAt)
     window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - pinnedAt) })
   }
 
@@ -341,8 +354,8 @@ export function Matches() {
         <Tabs
           value={view}
           onValueChange={(v, { keyboard }) => {
+            holdScroll()
             setView(v as View)
-            setReservedOffset(null)
             setListEntrance(switchEntrance(keyboard))
           }}
           className="mt-2"
@@ -364,105 +377,101 @@ export function Matches() {
         <EmptyState>No matches yet. Seed the schedule to get started.</EmptyState>
       )}
 
-      {/* Day-by-day view */}
-      {!loading && view === "day" && current && (
-        // The reserved height (see goToDay) uses dvh so it tracks mobile
-        // Safari's toolbar as it collapses and expands.
-        <div
-          ref={dayViewRef}
-          className="flex flex-col gap-3"
-          style={
-            reservedOffset != null
-              ? { minHeight: `calc(100dvh - ${reservedOffset}px)` }
-              : undefined
-          }
-        >
-          <DayHeader
-            heading={dayHeading(current[1][0].kickoff)}
-            isToday={current[0] === todayKey}
-            subtitle={`${current[1].length} match${current[1].length === 1 ? "" : "es"}`}
-            onPrev={() => goToDay(days[dayIndex - 1][0])}
-            onNext={() => goToDay(days[dayIndex + 1][0])}
-            prevDisabled={dayIndex <= 0}
-            nextDisabled={dayIndex >= days.length - 1}
-          />
-          {jumpTargetDay && current[0] !== jumpTargetDay && (
-            <div className="text-center">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => goToDay(jumpTargetDay)}
-              >
-                {jumpLabel}
-              </Button>
+      {/* One wrapper for both views, so holdScroll's height outlives a switch. */}
+      {!loading && days.length > 0 && (
+        <div ref={listRef}>
+          {/* Day-by-day view */}
+          {view === "day" && current && (
+            <div className="flex flex-col gap-3">
+              <DayHeader
+                heading={dayHeading(current[1][0].kickoff)}
+                isToday={current[0] === todayKey}
+                subtitle={`${current[1].length} match${current[1].length === 1 ? "" : "es"}`}
+                onPrev={() => goToDay(days[dayIndex - 1][0])}
+                onNext={() => goToDay(days[dayIndex + 1][0])}
+                prevDisabled={dayIndex <= 0}
+                nextDisabled={dayIndex >= days.length - 1}
+              />
+              {jumpTargetDay && current[0] !== jumpTargetDay && (
+                <div className="text-center">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => goToDay(jumpTargetDay)}
+                  >
+                    {jumpLabel}
+                  </Button>
+                </div>
+              )}
+              <PredictReminder
+                matches={matches}
+                predictions={predictions}
+                signedIn={Boolean(userId)}
+                onGoToNext={goToMatch}
+              />
+              {!over &&
+                (noteStage ? (
+                  <StageMultiplierNote stage={noteStage} />
+                ) : (
+                  <PenaltyNote />
+                ))}
+              {renderDayMatches(current[1])}
             </div>
           )}
-          <PredictReminder
-            matches={matches}
-            predictions={predictions}
-            signedIn={Boolean(userId)}
-            onGoToNext={goToMatch}
-          />
-          {!over &&
-            (noteStage ? (
-              <StageMultiplierNote stage={noteStage} />
-            ) : (
-              <PenaltyNote />
-            ))}
-          {renderDayMatches(current[1])}
-        </div>
-      )}
 
-      {/* All-matches view */}
-      {!loading && view === "all" && days.length > 0 && (
-        <div className="flex flex-col gap-4">
-          <Tabs
-            value={filter}
-            onValueChange={(v, { keyboard }) => {
-              setChosenFilter(v)
-              setListEntrance(switchEntrance(keyboard))
-            }}
-          >
-            <TabsList className="flex w-full md:w-fit">
-              {FILTERS.map((f) => (
-                <TabsTrigger key={f.value} value={f.value} className="flex-1">
-                  {f.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+          {/* All-matches view */}
+          {view === "all" && (
+            <div className="flex flex-col gap-4">
+              <Tabs
+                value={filter}
+                onValueChange={(v, { keyboard }) => {
+                  holdScroll()
+                  setChosenFilter(v)
+                  setListEntrance(switchEntrance(keyboard))
+                }}
+              >
+                <TabsList className="flex w-full md:w-fit">
+                  {FILTERS.map((f) => (
+                    <TabsTrigger key={f.value} value={f.value} className="flex-1">
+                      {f.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
 
-          {grouped.length === 0 && (
-            <EmptyState>No matches in this stage.</EmptyState>
-          )}
+              {grouped.length === 0 && (
+                <EmptyState>No matches in this stage.</EmptyState>
+              )}
 
-          <PredictReminder
-            matches={matches}
-            predictions={predictions}
-            signedIn={Boolean(userId)}
-            onGoToNext={goToMatch}
-          />
-
-          {!over &&
-            (noteStage ? (
-              <StageMultiplierNote stage={noteStage} />
-            ) : (
-              <PenaltyNote />
-            ))}
-
-          {grouped.map(([day, dayMatches]) => (
-            <section
-              key={day}
-              id={day === todayKey ? "today" : undefined}
-              className="flex flex-col gap-1"
-            >
-              <DayHeader
-                heading={dayHeading(dayMatches[0].kickoff)}
-                isToday={day === todayKey}
+              <PredictReminder
+                matches={matches}
+                predictions={predictions}
+                signedIn={Boolean(userId)}
+                onGoToNext={goToMatch}
               />
-              {renderDayMatches(dayMatches)}
-            </section>
-          ))}
+
+              {!over &&
+                (noteStage ? (
+                  <StageMultiplierNote stage={noteStage} />
+                ) : (
+                  <PenaltyNote />
+                ))}
+
+              {grouped.map(([day, dayMatches]) => (
+                <section
+                  key={day}
+                  id={day === todayKey ? "today" : undefined}
+                  className="flex flex-col gap-1"
+                >
+                  <DayHeader
+                    heading={dayHeading(dayMatches[0].kickoff)}
+                    isToday={day === todayKey}
+                  />
+                  {renderDayMatches(dayMatches)}
+                </section>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

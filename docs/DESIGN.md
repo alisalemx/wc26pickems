@@ -190,6 +190,7 @@ avoid a visible-then-snap flicker.
 ## Layout gotchas
 
 - **The floating top bar's footprint is `--header-h` in `src/index.css`** (the `pt-3` gap plus the `h-14` pill in `Layout.tsx`), and sticky content parks at `--sticky-top` below it. If you change the header's height or gap, update `--header-h` to match. The Matches scroll helpers (`goToDay`, `visibleBand`) measure the bars from the DOM (`data-app-header`, `data-day-strip`, `data-tab-bar`), so keep those attributes.
+- **Switching a tab, a stage filter, or a day on Matches never scrolls the page.** `holdScroll` in `Matches.tsx` reserves the list's height before the switch, because the page is briefly without a list while they swap and the browser would scroll it up.
 - A `SegmentedControl` `layoutId` must be unique per mounted instance or the shared-layout pills will jump between controls.
 
 ## Copy
