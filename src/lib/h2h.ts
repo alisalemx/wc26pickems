@@ -5,7 +5,7 @@
 /** One past meeting between two teams (competitive or friendly), as stored in
  *  `head_to_head.meetings` jsonb, newest first. Pens are display-only — a
  *  shootout result never affects the W/D/L tally, matching how the app scores
- *  (see "Scoring" in CLAUDE.md). */
+ *  (see "Scoring" in docs/ARCHITECTURE.md). */
 export interface H2hMeeting {
   date: string
   competition: string

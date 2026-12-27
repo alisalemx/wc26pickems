@@ -144,7 +144,7 @@ After signing in once, find your user id in Supabase
 update public.profiles set is_admin = true where id = '<your-auth-user-id>';
 ```
 
-The **Admin** tab then appears for manual result entry.
+Then open `/admin` to enter or correct results. It isn't in the menu.
 
 ### 6. Deploy to Cloudflare Workers (optional)
 
@@ -186,12 +186,13 @@ src/
   lib/              supabase client, scoring, formatting, types (+ unit tests)
   pages/            Login, Welcome, Matches, Leaderboard, Tournament, MyPredictions, PlayerPage, Admin
 worker/             index.ts (Cloudflare Worker: serves dist/, hourly Supabase keep-alive)
-scripts/            generate-schedule.ts, seed-matches.ts, fd-shared.ts, teams.ts
+scripts/            generate-schedule.ts, seed scripts, fd-shared.ts, teams.ts, data/
 supabase/migrations/  schema + RLS + scoring views
 ```
 
-> Architecture details (scoring model, RLS anti-cheat, auth flow) live in
-> [`CLAUDE.md`](CLAUDE.md).
+> How it works underneath (scoring, anti-cheat, sign-in) is in
+> [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and the design system is in
+> [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Data & credits
 
