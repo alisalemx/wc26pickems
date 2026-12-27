@@ -16,7 +16,8 @@ interface AuthState {
   profile: Profile | null
   profileError: boolean
   loading: boolean
-  signInWithGoogle: () => Promise<void>
+  /** `returnTo` is the in-app path to land on afterwards. */
+  signInWithGoogle: (returnTo?: string) => Promise<void>
   setUsername: (username: string) => Promise<void>
   isUsernameAvailable: (username: string) => Promise<boolean>
   signOut: () => Promise<void>
@@ -97,10 +98,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe()
   }, [])
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = async (returnTo = "/") => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/` },
+      options: { redirectTo: `${window.location.origin}${returnTo}` },
     })
     if (error) throw error
   }

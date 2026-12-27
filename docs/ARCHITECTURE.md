@@ -299,14 +299,15 @@ localStorage so it reappears each round. Both stop rendering once
 
 Sign-in is **Google OAuth only** (email/password was removed). OAuth needs a
 Google client configured in the Supabase dashboard. The React flow lives in
-`src/hooks/useAuth.tsx`: `signInWithGoogle` redirects to Google and back to `/`.
+`src/hooks/useAuth.tsx`: `signInWithGoogle` redirects to Google and back to `/`,
+or to the signed-in page the visitor first asked for, like `/me`.
 
 **New accounts are blocked** because the tournament is over. The `block_signups`
 trigger (`0020`) refuses every insert into `auth.users`, whichever provider it
 comes from. Existing players can still sign in, because that only updates their
 row. To reopen sign-ups, drop the trigger in a new migration.
 
-A refused visitor lands back on `/` with the reason in the URL. `authErrorKind`
+A refused visitor lands back on the app with the reason in the URL. `authErrorKind`
 (`src/lib/authError.ts`) reads it and `useAuth` shows a toast saying sign-ups are
 closed. It matches the trigger's message, so change both together.
 

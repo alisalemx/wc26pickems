@@ -1,10 +1,11 @@
-import { Navigate, Outlet } from "react-router-dom"
+import { Navigate, Outlet, useLocation } from "react-router-dom"
 import { useAuth } from "@/hooks/useAuth"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
 
 export function ProtectedRoute() {
   const { session, loading } = useAuth()
+  const { pathname } = useLocation()
 
   if (loading) {
     return (
@@ -16,7 +17,9 @@ export function ProtectedRoute() {
     )
   }
 
-  if (!session) return <Navigate to="/login" replace />
+  // Login reads `from`, so signing in lands on the page that was asked for.
+  if (!session)
+    return <Navigate to="/login" replace state={{ from: pathname }} />
   return <Outlet />
 }
 

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useLocation } from "react-router-dom"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
 import { hasSupabaseConfig } from "@/lib/supabase"
@@ -18,12 +19,13 @@ import { AlertTriangle } from "lucide-react"
 export function Login() {
   const { signInWithGoogle } = useAuth()
   const [busy, setBusy] = useState(false)
+  const from = (useLocation().state as { from?: string } | null)?.from
 
   async function handleGoogle() {
     setBusy(true)
     try {
       // Redirects away on success, so no navigate() here.
-      await signInWithGoogle()
+      await signInWithGoogle(from)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Google sign-in failed")
       setBusy(false)

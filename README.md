@@ -170,7 +170,7 @@ frontend is a static Vite SPA that reads Supabase directly, and
 5. Point a custom subdomain at the Worker (**Settings → Domains & Routes → Add →
    Custom domain**, e.g. `wc26.alisalem.ca`, a subdomain, never the bare apex).
 6. **Make Google sign-in work on the domain.** The app requests
-   `redirectTo: ${window.location.origin}/`, but Supabase only honors that if the
+   `redirectTo: ${window.location.origin}` plus a path like `/me`, but Supabase only honors that if the
    URL matches its allowlist; otherwise it falls back to the **Site URL**. In
    **Supabase → Authentication → URL Configuration**, set the **Site URL** to
    your domain and add `https://wc26.alisalem.ca/**` to **Redirect URLs** (the
